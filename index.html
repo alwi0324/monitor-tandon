@@ -1,0 +1,523 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IDW Tandon Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+      .circle-transition {
+        transition:
+          stroke 0.5s ease,
+          filter 0.5s ease,
+          stroke-dashoffset 0.7s ease-out;
+      }
+      .neon-card-blue {
+        box-shadow: 0 0 15px -3px rgba(59, 130, 246, 0.2);
+      }
+      .neon-text-clock {
+        filter: drop-shadow(0 0 4px rgba(241, 245, 249, 0.5));
+      }
+      /* Efek transisi border untuk tombol interaktif */
+      .btn-transition {
+        transition: all 0.3s ease;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col items-center justify-center p-4 space-y-4"
+  >
+    <div class="text-center space-y-1 mb-2">
+      <h1
+        id="digitalClock"
+        class="text-4xl font-black text-slate-100 tracking-wider neon-text-clock"
+      >
+        00:00
+      </h1>
+      <p class="text-[10px] font-bold text-slate-500 tracking-widest uppercase">
+        WAKTU LOKAL SISTEM
+      </p>
+    </div>
+
+    <div
+      class="w-full max-w-md bg-slate-900 rounded-3xl p-6 space-y-6 border border-slate-800 neon-card-blue"
+    >
+      <h2
+        class="text-base font-black text-center text-blue-400 tracking-widest uppercase filter drop-shadow-[0_0_4px_rgba(96,165,250,0.5)]"
+      >
+        📱 MONITOR TANDON
+      </h2>
+
+      <div
+        class="flex justify-around gap-4 bg-slate-950/60 p-5 rounded-2xl border border-slate-850 shadow-inner"
+      >
+        <div class="flex flex-col items-center flex-1">
+          <span
+            class="text-[10px] font-bold text-blue-400 tracking-widest uppercase mb-3 transition-colors duration-500"
+            id="titleA"
+            >Tandon Kecil</span
+          >
+          <div class="relative w-28 h-28 flex items-center justify-center">
+            <svg
+              class="w-full h-full transform -rotate-90"
+              viewBox="0 0 100 100"
+            >
+              <circle
+                cx="50"
+                cy="50"
+                r="42"
+                stroke="#1e293b"
+                stroke-width="7"
+                fill="transparent"
+              />
+              <circle
+                id="ringA"
+                cx="50"
+                cy="50"
+                r="42"
+                stroke="#3b82f6"
+                stroke-width="7"
+                fill="transparent"
+                stroke-dasharray="263.89"
+                stroke-dashoffset="263.89"
+                stroke-linecap="round"
+                class="circle-transition"
+              />
+            </svg>
+            <div
+              class="absolute text-xl font-black text-white filter drop-shadow-[0_0_2px_rgba(255,255,255,0.5)] transition-colors duration-500"
+              id="valA"
+            >
+              0%
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center flex-1">
+          <span
+            class="text-[10px] font-bold text-cyan-400 tracking-widest uppercase mb-3 transition-colors duration-500"
+            id="titleB"
+            >Tandon Besar</span
+          >
+          <div class="relative w-28 h-28 flex items-center justify-center">
+            <svg
+              class="w-full h-full transform -rotate-90"
+              viewBox="0 0 100 100"
+            >
+              <circle
+                cx="50"
+                cy="50"
+                r="42"
+                stroke="#1e293b"
+                stroke-width="7"
+                fill="transparent"
+              />
+              <circle
+                id="ringB"
+                cx="50"
+                cy="50"
+                r="42"
+                stroke="#06b6d4"
+                stroke-width="7"
+                fill="transparent"
+                stroke-dasharray="263.89"
+                stroke-dashoffset="263.89"
+                stroke-linecap="round"
+                class="circle-transition"
+              />
+            </svg>
+            <div
+              class="absolute text-xl font-black text-white filter drop-shadow-[0_0_2px_rgba(255,255,255,0.5)] transition-colors duration-500"
+              id="valB"
+            >
+              0%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 flex flex-col justify-center gap-4">
+        <div
+          id="alert-box"
+          class="bg-amber-950/20 p-4 rounded-xl border border-amber-900/40 flex items-center justify-between hidden shadow-[0_0_15px_rgba(245,158,11,0.08)]"
+        >
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-amber-500 animate-pulse">⏳</span>
+            <span class="text-xs font-medium text-amber-400/90"
+              >Sisa Waktu Rehat</span
+            >
+          </div>
+          <p
+            class="text-sm font-black tracking-wider text-amber-400 filter drop-shadow-[0_0_3px_rgba(245,158,11,0.4)]"
+            id="valStatus"
+          >
+            -
+          </p>
+        </div>
+
+        <div
+          class="bg-slate-950/40 p-4 rounded-xl border border-slate-850 flex items-center justify-between"
+        >
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-slate-400"
+              >⚙️ Mode Kontrol</span
+            >
+            <span
+              id="txtModeStatus"
+              class="text-[10px] font-medium text-slate-500 mt-0.5"
+              >Membaca data...</span
+            >
+          </div>
+
+          <div
+            onclick="toggleModeCloud()"
+            class="w-36 h-9 bg-slate-900 rounded-full border border-slate-700 p-1 flex items-center relative cursor-pointer select-none shadow-inner"
+          >
+            <div
+              class="absolute inset-0 flex justify-between items-center px-3 text-[9px] font-black tracking-wider text-slate-500 pointer-events-none"
+            >
+              <span>MONITOR</span>
+              <span>AUTO</span>
+            </div>
+            <div
+              id="nodeMode"
+              class="w-16 h-7 bg-slate-800 border border-slate-600 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out transform shadow-md"
+            >
+              <span
+                id="lblMode"
+                class="text-[9px] font-black tracking-wider text-slate-400"
+                >-</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="bg-slate-950/40 p-4 rounded-xl border border-slate-850 flex items-center justify-between"
+        >
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-slate-400"
+              >⚡ Status Pompa</span
+            >
+            <span
+              id="txtPompaStatus"
+              class="text-[10px] font-medium text-slate-500 mt-0.5"
+              >Membaca data...</span
+            >
+          </div>
+
+          <div
+            onclick="togglePompaCloud()"
+            class="w-36 h-9 bg-slate-900 rounded-full border border-slate-700 p-1 flex items-center relative cursor-pointer select-none shadow-inner"
+          >
+            <div
+              class="absolute inset-0 flex justify-between items-center px-5 text-[9px] font-black tracking-wider text-slate-500 pointer-events-none"
+            >
+              <span>OFF</span>
+              <span>ON</span>
+            </div>
+            <div
+              id="nodePompa"
+              class="w-16 h-7 bg-slate-800 border border-slate-600 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out transform shadow-md"
+            >
+              <span
+                id="lblPompa"
+                class="text-[9px] font-black tracking-wider text-slate-400"
+                >-</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+      // Inisialisasi Firebase
+      const firebaseConfig = {
+        databaseURL:
+          "https://tandon-idw-dashboard-default-rtdb.asia-southeast1.firebasedatabase.app",
+      };
+      firebase.initializeApp(firebaseConfig);
+      const database = firebase.database();
+
+      const circumference = 263.89;
+
+      // Variabel bayangan lokal untuk membaca state terakhir saat saklar diklik
+      let currentModeGlobal = "";
+      let currentPompaGlobal = "";
+
+      // Fungsi Update Warna Ring Tandon (Sama seperti punya Abang)
+      function updateRingColor(
+        isTandonA,
+        percent,
+        circleElement,
+        titleElement,
+      ) {
+        let color = "";
+        let glowRGB = "";
+        let textTailwind = "";
+        if (percent < 20) {
+          color = isTandonA ? "#e11d48" : "#dc2626";
+          glowRGB = isTandonA ? "225, 29, 72" : "220, 38, 38";
+          textTailwind = isTandonA
+            ? "text-rose-600 font-black animate-pulse"
+            : "text-red-600 font-black animate-pulse";
+        } else if (percent < 40) {
+          color = isTandonA ? "#ea580c" : "#f59e0b";
+          glowRGB = isTandonA ? "234, 88, 12" : "245, 158, 11";
+          textTailwind = isTandonA ? "text-orange-500" : "text-amber-500";
+        } else if (percent < 80) {
+          color = isTandonA ? "#d97706" : "#84cc16";
+          glowRGB = isTandonA ? "217, 119, 6" : "132, 204, 22";
+          textTailwind = isTandonA ? "text-amber-600" : "text-lime-500";
+        } else if (percent < 90) {
+          color = isTandonA ? "#3b82f6" : "#06b6d4";
+          glowRGB = isTandonA ? "59, 130, 246" : "6, 182, 212";
+          textTailwind = isTandonA ? "text-blue-400" : "text-cyan-400";
+        } else {
+          color = isTandonA ? "#10b981" : "#059669"; // Emerald vs Teal/Deep Emerald
+          glowRGB = isTandonA ? "16, 185, 129" : "5, 150, 105";
+          textTailwind = isTandonA
+            ? "text-emerald-400 font-bold"
+            : "text-teal-400 font-bold";
+        }
+        circleElement.style.stroke = color;
+        circleElement.style.filter = `drop-shadow(0 0 6px rgba(${glowRGB}, 0.6))`;
+        titleElement.className = `text-[10px] font-bold tracking-widest uppercase mb-3 ${textTailwind} transition-colors duration-500`;
+      }
+
+      function setProgress(elementId, percent, isTandonA, titleId) {
+        const circle = document.getElementById(elementId);
+        const title = document.getElementById(titleId);
+        const offset = circumference - (percent / 100) * circumference;
+        circle.style.strokeDashoffset = offset;
+        updateRingColor(isTandonA, percent, circle, title);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+        document.getElementById("digitalClock").innerHTML =
+          hours + ":" + minutes;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // ====================================================================
+      // LISTEN FIREBASE REALTIME & GERAKKAN SAKLAR NEON
+      // ====================================================================
+      database.ref("/tandon_idw").on("value", (snapshot) => {
+        const data = snapshot.val();
+        if (data) {
+          currentModeGlobal = data.mode;
+          currentPompaGlobal = data.pompa;
+
+          // 1. Update Lingkaran Air
+          document.getElementById("valA").innerHTML = data.pA + "%";
+          document.getElementById("valB").innerHTML = data.pB + "%";
+          setProgress("ringA", data.pA, true, "titleA");
+          setProgress("ringB", data.pB, false, "titleB");
+
+          // 2. LOGIKA VISUAL SAKLAR MODE
+          const nodeMode = document.getElementById("nodeMode");
+          const lblMode = document.getElementById("lblMode");
+          const txtModeStatus = document.getElementById("txtModeStatus");
+
+          if (data.mode === "REQ_MONITOR") {
+            txtModeStatus.innerHTML = "⏳ Memproses Manual...";
+            txtModeStatus.className =
+              "text-[10px] font-medium text-orange-500 animate-pulse";
+          } else if (data.mode === "REQ_AUTO") {
+            txtModeStatus.innerHTML = "⏳ Memproses Otomatis...";
+            txtModeStatus.className =
+              "text-[10px] font-medium text-blue-400 animate-pulse";
+          } else {
+            txtModeStatus.innerHTML = "Sistem Sinkron ✓";
+            txtModeStatus.className = "text-[10px] font-medium text-slate-500";
+          }
+
+          // Posisi Geser Saklar Mode
+          if (data.mode === "AUTO" || data.mode === "REQ_AUTO") {
+            nodeMode.style.transform = "translateX(64px)"; // Geser Kanan
+            nodeMode.className =
+              "w-16 h-7 bg-blue-950 border border-blue-500 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out shadow-[0_0_10px_rgba(59,130,246,0.5)]";
+            lblMode.className =
+              "text-[9px] font-black text-blue-400 filter drop-shadow-[0_0_3px_rgba(59,130,246,0.6)]";
+            lblMode.innerText = "AUTO";
+          } else {
+            nodeMode.style.transform = "translateX(0px)"; // Geser Kiri
+            nodeMode.className =
+              "w-16 h-7 bg-orange-950 border border-orange-500 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out shadow-[0_0_10px_rgba(249,115,22,0.5)]";
+            lblMode.className =
+              "text-[9px] font-black text-orange-400 filter drop-shadow-[0_0_3px_rgba(249,115,22,0.6)]";
+            lblMode.innerText = "MONITOR";
+          }
+
+          // 3. LOGIKA VISUAL SAKLAR POMPA
+          const nodePompa = document.getElementById("nodePompa");
+          const lblPompa = document.getElementById("lblPompa");
+          const txtPompaStatus = document.getElementById("txtPompaStatus");
+
+          if (data.pompa === "REQ_OFF") {
+            txtPompaStatus.innerHTML = "⏳ Mematikan Pompa...";
+            txtPompaStatus.className =
+              "text-[10px] font-medium text-red-500 animate-pulse";
+          } else if (data.pompa === "REQ_ON") {
+            txtPompaStatus.innerHTML = "⏳ Menyalakan Pompa...";
+            txtPompaStatus.className =
+              "text-[10px] font-medium text-emerald-500 animate-pulse";
+          } else {
+            txtPompaStatus.innerHTML = "Pompa Sinkron ✓";
+            txtPompaStatus.className = "text-[10px] font-medium text-slate-500";
+          }
+
+          // Posisi Geser Saklar Pompa
+          if (data.pompa === "ON" || data.pompa === "REQ_ON") {
+            nodePompa.style.transform = "translateX(64px)"; // Geser Kanan
+            nodePompa.className =
+              "w-16 h-7 bg-emerald-950 border border-emerald-500 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out shadow-[0_0_10px_rgba(52,211,153,0.5)]";
+            lblPompa.className =
+              "text-[9px] font-black text-emerald-400 filter drop-shadow-[0_0_3px_rgba(52,211,153,0.6)]";
+            lblPompa.innerText = "ON";
+          } else {
+            nodePompa.style.transform = "translateX(0px)"; // Geser Kiri
+            nodePompa.className =
+              "w-16 h-7 bg-red-950 border border-red-500 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out shadow-[0_0_10px_rgba(239,68,68,0.5)]";
+            lblPompa.className =
+              "text-[9px] font-black text-red-400 filter drop-shadow-[0_0_3px_rgba(239,68,68,0.6)]";
+            lblPompa.innerText = "OFF";
+          }
+
+          // 4. Update Countdown Rehat
+          var alertBox = document.getElementById("alert-box");
+          var statusText = document.getElementById("valStatus");
+
+          if (data.status !== "Sistem berjalan normal.") {
+            alertBox.classList.remove("hidden");
+            if (data.countdown > 0) {
+              if (window.countdownInterval)
+                clearInterval(window.countdownInterval);
+              let sisaDetik = data.countdown;
+
+              // Fungsi untuk merender teks menit & detik
+              const renderWaktu = (totalDetik) => {
+                const menit = Math.floor(totalDetik / 60);
+                const detik = totalDetik % 60;
+                statusText.innerHTML =
+                  menit >= 1
+                    ? menit + " menit " + detik + " detik"
+                    : detik + " detik";
+              };
+
+              // Jalankan render pertama kali langsung
+              renderWaktu(sisaDetik);
+
+              // Jalankan counter lokal per 1 detik (1000ms) di browser
+              window.countdownInterval = setInterval(() => {
+                sisaDetik--;
+                if (sisaDetik <= 0) {
+                  clearInterval(window.countdownInterval);
+                  statusText.innerHTML = "MEMPROSES RECOV...";
+                } else {
+                  renderWaktu(sisaDetik);
+                }
+              }, 1000);
+            } else {
+              if (window.countdownInterval)
+                clearInterval(window.countdownInterval);
+              statusText.innerHTML = data.status.toUpperCase();
+            }
+          } else {
+            if (window.countdownInterval)
+              clearInterval(window.countdownInterval);
+            alertBox.classList.add("hidden");
+          }
+        }
+      });
+
+      // ====================================================================
+      // AKSI EVENT KLIK SAKLAR (TEMBEK CLOUD)
+      // ====================================================================
+      function toggleModeCloud() {
+        // Ambil status pompa saat ini sebelum mengubah mode
+        const currentPompa = currentPompaGlobal;
+
+        // VALIDASI ATURAN 3: Jika AUTO dan Pompa sedang ON, dilarang pindah ke MONITOR
+        if (
+          (currentModeGlobal === "AUTO" || currentModeGlobal === "REQ_AUTO") &&
+          (currentPompa === "ON" || currentPompa === "REQ_ON")
+        ) {
+          Swal.fire({
+            icon: "error",
+            title: "Aksi Ditolak!",
+            text: "Gagal pindah ke mode MONITOR! Matikan pompa terlebih dahulu.",
+            background: "#0f172a",
+            color: "#f1f5f9",
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            iconColor: "#ef4444",
+          });
+          return; // Gagalkan perintah, keluar dari fungsi
+        }
+
+        // Jika lolos validasi, lakukan toggle mode seperti biasa
+        const newMode =
+          currentModeGlobal === "AUTO" || currentModeGlobal === "REQ_AUTO"
+            ? "REQ_MONITOR"
+            : "REQ_AUTO";
+        database.ref("/tandon_idw").update({ mode: newMode });
+      }
+
+      function togglePompaCloud() {
+        const currentMode = currentModeGlobal;
+        const currentPompa = currentPompaGlobal;
+
+        // Tentukan perintah pompa baru berdasarkan kondisi saklar saat ini
+        const isCurrentlyOn =
+          currentPompa === "ON" || currentPompa === "REQ_ON";
+        const newPompa = isCurrentlyOn ? "REQ_OFF" : "REQ_ON";
+
+        // Buat objek payload data yang akan di-update ke Firebase
+        let updateData = { pompa: newPompa };
+
+        // VALIDASI ATURAN 1: Jika MONITOR dan pompa OFF, lalu di-ON-kan -> Mode otomatis ikut bergeser ke AUTO
+        if (
+          (currentMode === "MONITOR" || currentMode === "REQ_MONITOR") &&
+          !isCurrentlyOn
+        ) {
+          updateData.mode = "REQ_AUTO";
+
+          // Beri notifikasi info ke user bahwa mode ikut dialihkan demi keamanan
+          Swal.fire({
+            icon: "info",
+            title: "Mode Otomatis Aktif",
+            text: "Sistem dialihkan ke mode AUTO untuk pengaman ketika air penuh.",
+            background: "#0f172a",
+            color: "#f1f5f9",
+            showConfirmButton: false,
+            iconColor: "#3b82f6",
+            timer: 3000,
+            timerProgressBar: true,
+          });
+        }
+
+        // VALIDASI ATURAN 2: Jika AUTO dan pompa ON, lalu di-OFF-kan -> Mode otomatis ikut bergeser ke MONITOR
+        if (
+          (currentMode === "AUTO" || currentMode === "REQ_AUTO") &&
+          isCurrentlyOn
+        ) {
+          updateData.mode = "REQ_MONITOR";
+        }
+
+        // Eksekusi update data ke Firebase secara massal (batch update)
+        database.ref("/tandon_idw").update(updateData);
+      }
+    </script>
+  </body>
+</html>
